@@ -1,0 +1,58 @@
+Question 21 of 21
+
+You are given HabitLog, a tiny habit tracker app: an Express API that stores habits in PostgreSQL, and a one-page web client. It runs on a developer laptop, but it is not ready for containers or production. Complete four independent tasks, each worth 5 marks.
+
+Starter repository
+https://github.com/kalviumcommunity/habitlog-docker-starter
+
+git clone https://github.com/kalviumcommunity/habitlog-docker-starter.git
+cd habitlog-docker-starter
+npm install
+No Docker or database is needed to run the self-check:
+
+npm run check
+It prints PASS/FAIL for 18 small checks (1 per check). The 2 screenshot marks are given by a mentor. Run it as often as you like. Do not edit scripts/check.js.
+
+Task 1 — Configure with environment variables (5 marks)
+server.js has hardcoded values. Change the project so that:
+
+The port comes from process.env.PORT (use 5000 if it is missing).
+The database connection string comes from process.env.DATABASE_URL.
+The allowed CORS origin comes from process.env.CORS_ORIGIN.
+Create a committed .env.example with these six names and placeholder values: POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, DATABASE_URL, PORT, CORS_ORIGIN. In DATABASE_URL, the host must be db (the Compose service name), not localhost.
+Make sure your real .env is gitignored and is not in your ZIP. (Keep it while you run Docker; move it out of the folder before npm run check and before zipping.)
+
+Task 2 — Write the API Dockerfile (5 marks)
+Create a Dockerfile in the project root. It must:
+Start from a Node image and set a WORKDIR.
+Copy the package files, then run npm ci before copying the rest of the code (so Docker can cache the install layer).
+Copy the rest of the code.
+EXPOSE 5000.
+Start the API with node server.js.
+
+Task 3 — Write docker-compose.yml (5 marks)
+Create docker-compose.yml with three services (db, api, web). For this task the checks cover db and api; the web service is the same pattern (build ./client, publish 3000:80) and keeps the app complete.
+Service	Requirements
+db	postgres:15 image, env_file: .env, and a named volume mounted at /var/lib/postgresql/data (declare the volume at the top level)
+api	build: ., port 5000:5000, env_file: .env, depends_on: db
+web	build: ./client, port 3000:80, depends_on: api
+Do not write passwords or localhost in this file. Everything secret comes from .env.
+
+Task 4 — Deploy the API to Render and submit proof (5 marks)
+First push your project to your own GitHub repository (Render can only deploy a repo you control; do not push .env). Then deploy your API to Render as a Web Service. Use the Render PostgreSQL database and set DATABASE_URL to its Internal URL.
+
+Use these settings: Build command npm ci, Start command node server.js. Add the environment variables DATABASE_URL, CORS_ORIGIN and NODE_ENV=production in the Render dashboard.
+
+Then:
+
+Fill in every line of DEPLOYMENT.md (live URL, build command, start command, and the names of the variables you set; no values).
+Put two screenshots in the screenshots/ folder:
+Screenshot 1: the Render deploy log showing the build succeeded and the service is live.
+Screenshot 2: your browser on https://<your-service>.onrender.com/health, with the address bar fully visible and the JSON response showing.
+What to submit
+One ZIP of your whole project folder (the files from the starter plus your changes), including:
+
+server.js  package.json  scripts/  client/  Dockerfile  docker-compose.yml  .env.example  .gitignore  DEPLOYMENT.md  screenshots/
+Exclude node_modules/ and your real .env. Do not rename files. After unzipping, npm install then npm run check must still run.
+
+Mac note: if port 5000 is already in use on your machine (AirPlay Receiver), turn that setting off or change only the left side of the port mapping (for example 5001:5000). Keep 5000:5000 in the file you submit.
